@@ -1,0 +1,187 @@
+{
+  "generated_at_utc": "2026-12-31T00:11:49.540135+00:00",
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.8.0",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "methodology": {
+    "holdout_used": false,
+    "training_split_rows": 4125,
+    "warmup_inference_calls": 30,
+    "load_runs": 20,
+    "fit_runs": 5,
+    "inference_runs": 500,
+    "batch_runs_per_size": 30,
+    "sequential_api_requests": 300,
+    "concurrent_api_requests": 160,
+    "concurrent_workers": 16,
+    "api_measurement": "Flask test_client; excludes TCP, TLS, reverse proxy and network latency",
+    "memory_measurement": "tracemalloc; excludes total process RSS and some native allocations"
+  },
+  "models": {
+    "baseline": {
+      "name": "baseline_word_mnb_a1.0",
+      "artifact_bytes": 506833,
+      "load_latency_20_runs": {
+        "p50_ms": 89.9277,
+        "p95_ms": 93.1015,
+        "p99_ms": 93.2615,
+        "mean_ms": 90.1212
+      },
+      "fit_latency_5_runs_training_split_only": {
+        "p50_ms": 161.9703,
+        "p95_ms": 177.5545,
+        "p99_ms": 180.5467,
+        "mean_ms": 165.6803
+      },
+      "predict_plus_predict_proba_500_runs": {
+        "p50_ms": 2.4749,
+        "p95_ms": 3.0555,
+        "p99_ms": 3.5237,
+        "mean_ms": 2.5503
+      },
+      "batch_results": [
+        {
+          "batch_size": 1,
+          "latency": {
+            "p50_ms": 1.0441,
+            "p95_ms": 1.4546,
+            "p99_ms": 1.5363,
+            "mean_ms": 1.1343
+          },
+          "throughput_messages_per_second": 957.7
+        },
+        {
+          "batch_size": 10,
+          "latency": {
+            "p50_ms": 1.0757,
+            "p95_ms": 1.6345,
+            "p99_ms": 1.795,
+            "mean_ms": 1.1492
+          },
+          "throughput_messages_per_second": 9295.8
+        },
+        {
+          "batch_size": 100,
+          "latency": {
+            "p50_ms": 2.8041,
+            "p95_ms": 3.7095,
+            "p99_ms": 3.8324,
+            "mean_ms": 2.8758
+          },
+          "throughput_messages_per_second": 35662.7
+        },
+        {
+          "batch_size": 1000,
+          "latency": {
+            "p50_ms": 19.7852,
+            "p95_ms": 29.3056,
+            "p99_ms": 39.7769,
+            "mean_ms": 21.4942
+          },
+          "throughput_messages_per_second": 50542.8
+        }
+      ],
+      "python_tracemalloc_one_loaded_pipeline": {
+        "current_bytes": 1094867,
+        "peak_bytes": 3974436,
+        "note": "Python traced allocations, not process RSS or total native library memory."
+      }
+    },
+    "candidate": {
+      "name": "candidate_charwb_mnb_a0.2",
+      "artifact_bytes": 1324321,
+      "load_latency_20_runs": {
+        "p50_ms": 251.6106,
+        "p95_ms": 279.6571,
+        "p99_ms": 380.9983,
+        "mean_ms": 261.0816
+      },
+      "fit_latency_5_runs_training_split_only": {
+        "p50_ms": 1289.0652,
+        "p95_ms": 1941.4628,
+        "p99_ms": 2068.4726,
+        "mean_ms": 1444.2725
+      },
+      "predict_plus_predict_proba_500_runs": {
+        "p50_ms": 3.3847,
+        "p95_ms": 4.3455,
+        "p99_ms": 6.686,
+        "mean_ms": 3.5487
+      },
+      "batch_results": [
+        {
+          "batch_size": 1,
+          "latency": {
+            "p50_ms": 1.5407,
+            "p95_ms": 2.2256,
+            "p99_ms": 2.2914,
+            "mean_ms": 1.647
+          },
+          "throughput_messages_per_second": 649.1
+        },
+        {
+          "batch_size": 10,
+          "latency": {
+            "p50_ms": 2.9667,
+            "p95_ms": 3.508,
+            "p99_ms": 4.3127,
+            "mean_ms": 3.0085
+          },
+          "throughput_messages_per_second": 3370.7
+        },
+        {
+          "batch_size": 100,
+          "latency": {
+            "p50_ms": 14.8333,
+            "p95_ms": 16.5808,
+            "p99_ms": 17.4934,
+            "mean_ms": 15.1763
+          },
+          "throughput_messages_per_second": 6741.6
+        },
+        {
+          "batch_size": 1000,
+          "latency": {
+            "p50_ms": 134.3197,
+            "p95_ms": 141.7673,
+            "p99_ms": 183.5756,
+            "mean_ms": 136.8643
+          },
+          "throughput_messages_per_second": 7444.9
+        }
+      ],
+      "python_tracemalloc_one_loaded_pipeline": {
+        "current_bytes": 2765598,
+        "peak_bytes": 9730203,
+        "note": "Python traced allocations, not process RSS or total native library memory."
+      }
+    }
+  },
+  "api_test_client": {
+    "sequential_status_counts": {
+      "200": 300
+    },
+    "sequential_latency": {
+      "p50_ms": 4.6577,
+      "p95_ms": 5.9524,
+      "p99_ms": 12.3125,
+      "mean_ms": 4.9256
+    },
+    "concurrent_status_counts": {
+      "200": 160
+    },
+    "concurrent_latency": {
+      "p50_ms": 53.2347,
+      "p95_ms": 135.665,
+      "p99_ms": 167.7938,
+      "mean_ms": 58.9793
+    },
+    "rate_limit_check": {
+      "first_status": 200,
+      "rejected_status": 429,
+      "retry_after": "60"
+    }
+  }
+}
