@@ -1,0 +1,10 @@
+{
+  "name": "project-safeguard-ai",
+  "private": true,
+  "scripts": {
+    "test:browser": "node --test tests/browser.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

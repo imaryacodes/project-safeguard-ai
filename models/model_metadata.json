@@ -1,0 +1,174 @@
+{
+  "version": "safeguard-sms-charwb-mnb-v1",
+  "created_at_utc": "2026-12-31T00:22:40.209169+00:00",
+  "decision_threshold": 0.5,
+  "promotion": {
+    "status": "approved_candidate_promoted",
+    "candidate": "mnb_a0.2_charwb_3_5",
+    "threshold_source": "explicit user approval; standard predict() threshold",
+    "holdout_reused": false,
+    "validation_record": "experiments/phase6_candidate_validation.json"
+  },
+  "dataset": {
+    "filename": "spam.csv",
+    "sha256": "440e6ea9fa825578abfdd7b7932ef8393d72ef86c0c33f64676705ce40b1dfc2",
+    "load_stats": {
+      "encoding": "latin-1",
+      "header": [
+        "v1",
+        "v2",
+        "",
+        "",
+        ""
+      ],
+      "raw_rows": 5572,
+      "loaded_rows": 5572,
+      "malformed_reconstructed_rows": 50,
+      "dropped_invalid_rows": 0,
+      "unexpected_label_rows": 0,
+      "original_label_counts": {
+        "ham": 4825,
+        "spam": 747
+      }
+    },
+    "dedup_stats": {
+      "normalization_policy": "Collapse consecutive whitespace (spaces, tabs, newlines) to a single space and trim leading/trailing whitespace, then apply Unicode casefold(). Punctuation, numbers, and URLs are preserved so semantically distinct messages remain distinguishable.",
+      "rows_before_dedup": 5572,
+      "conflicting_label_groups": 0,
+      "conflicting_label_rows_dropped": 0,
+      "exact_duplicate_rows_within_non_conflicting": 403,
+      "normalized_duplicates_removed": 415,
+      "rows_after_dedup": 5157,
+      "cleaned_label_counts": {
+        "ham": 4515,
+        "spam": 642
+      }
+    }
+  },
+  "split": {
+    "strategy": "stratified_train_test_split",
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 4125,
+    "test_rows": 1032,
+    "train_label_counts": {
+      "ham": 3611,
+      "spam": 514
+    },
+    "test_label_counts": {
+      "ham": 904,
+      "spam": 128
+    },
+    "leakage_check": {
+      "exact_overlap_count": 0,
+      "normalized_overlap_count": 0
+    }
+  },
+  "cv": {
+    "strategy": "5x4 nested StratifiedKFold on X_train only",
+    "evaluated_on": "training_split_only",
+    "threshold": 0.5,
+    "positive_label": "spam",
+    "metrics": {
+      "accuracy_mean": 0.9862,
+      "accuracy_std": 0.0021,
+      "precision_mean": 0.9736,
+      "precision_std": 0.0155,
+      "recall_mean": 0.9143,
+      "recall_std": 0.0244,
+      "f1_mean": 0.9427,
+      "f1_std": 0.0096,
+      "fpr_mean": 0.0036,
+      "fpr_std": 0.0023,
+      "fnr_mean": 0.0857,
+      "fnr_std": 0.0244
+    }
+  },
+  "selected_model": {
+    "name": "mnb_a0.2_charwb_3_5",
+    "classifier_class": "sklearn.naive_bayes.MultinomialNB",
+    "pipeline_steps": [
+      "tfidf",
+      "classifier"
+    ],
+    "tfidf_params": {
+      "analyzer": "char_wb",
+      "binary": false,
+      "decode_error": "strict",
+      "dtype": "<class 'numpy.float64'>",
+      "encoding": "utf-8",
+      "input": "content",
+      "lowercase": true,
+      "max_df": 1.0,
+      "max_features": 20000,
+      "min_df": 1,
+      "ngram_range": [
+        3,
+        5
+      ],
+      "norm": "l2",
+      "preprocessor": null,
+      "smooth_idf": true,
+      "stop_words": null,
+      "strip_accents": null,
+      "sublinear_tf": false,
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "tokenizer": null,
+      "use_idf": true,
+      "vocabulary": null
+    },
+    "vocabulary_size": 20000,
+    "classifier_params": {
+      "alpha": 0.2,
+      "class_prior": null,
+      "fit_prior": true,
+      "force_alpha": true
+    },
+    "classes": [
+      "ham",
+      "spam"
+    ],
+    "artifact_filename": "spam_classifier.joblib",
+    "artifact_bytes": 1324321,
+    "artifact_sha256": "bfdbda395f481ec19b37c33d2f6f8a12ae03e306af998daeb4870a03dea8fa8f",
+    "serialization": "joblib"
+  },
+  "holdout_metrics": {
+    "source": "experiments/phase6_candidate_validation.json; frozen one-time evaluation",
+    "threshold": 0.5,
+    "accuracy": 0.9864341085271318,
+    "precision": 0.9596774193548387,
+    "recall": 0.9296875,
+    "f1": 0.9444444444444444,
+    "fpr": 0.0055309734513274336,
+    "fnr": 0.0703125,
+    "confusion_matrix": {
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "matrix": [
+        [
+          899,
+          5
+        ],
+        [
+          9,
+          119
+        ]
+      ],
+      "tn": 899,
+      "fp": 5,
+      "fn": 9,
+      "tp": 119
+    }
+  },
+  "dependencies": {
+    "python": "3.11.9",
+    "scikit-learn": "1.8.0",
+    "numpy": "2.4.3",
+    "pandas": "3.0.1",
+    "scipy": "1.17.1",
+    "joblib": "1.5.3"
+  }
+}

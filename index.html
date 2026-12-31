@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SafeGuard AI — Cyber Threat Defense</title>
+<title>SafeGuard AI — SMS Spam Classifier</title>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
 /* ═══════════════════════════════════════════════
@@ -341,6 +341,7 @@ textarea{
   transition:all 0.2s;letter-spacing:0.2px;
 }
 textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,0.06);}
+button:focus-visible, textarea:focus-visible, input:focus-visible{outline:2px solid var(--blue);outline-offset:3px;}
 textarea::placeholder{color:var(--gray-dim);font-style:italic;}
 textarea:disabled{opacity:0.45;cursor:not-allowed;}
 
@@ -573,19 +574,55 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
 ::-webkit-scrollbar-thumb{background:rgba(56,189,248,0.15);border-radius:3px;}
 ::-webkit-scrollbar-thumb:hover{background:rgba(56,189,248,0.3);}
 
+.result-note{
+  margin-top:12px;padding:10px 14px;border-radius:9px;
+  background:rgba(56,189,248,0.06);border:1px solid var(--border);
+  font-size:11px;font-family:var(--font-mono);color:var(--gray);line-height:1.6;
+}
+.status-bar.offline{
+  background:rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25);color:#f87171;
+}
+.status-bar.offline .status-dot{background:var(--red);}
+.status-bar.checking{
+  background:rgba(56,189,248,0.08);border-color:var(--border-b);color:var(--blue-lt);
+}
+.status-bar.checking .status-dot{background:var(--blue);}
+.storage-warn{
+  display:none;margin-bottom:1rem;padding:10px 14px;border-radius:10px;
+  background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);
+  font-size:12px;color:#fbbf24;font-family:var(--font-mono);
+}
+
 /* ═══════════════════════════════════════════════
    RESPONSIVE
 ═══════════════════════════════════════════════ */
 @media(max-width:700px){
   .pipeline{grid-template-columns:1fr 1fr;}
-  .stats-row{grid-template-columns:repeat(3,1fr);}
-  .prob-row{grid-template-columns:1fr 1fr;}
+  .pipe-step::after{display:none;}
+  .stats-row{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .stat-card{padding:0.9rem 0.9rem;}
+  .stat-num{font-size:24px;}
+  .stat-ico{display:none;}
+  .prob-row{grid-template-columns:1fr;}
   .dash-top{grid-template-columns:1fr 1fr;}
   .dash-charts{grid-template-columns:1fr;}
-  .top-nav{padding:0 1rem;}
-  .main-body{padding:1rem;}
-  .nav-tab{display:none;}
-  .nav-tabs .nav-tab.active{display:flex;}
+  .top-nav{
+    height:auto;min-height:60px;flex-wrap:wrap;
+    padding:0.65rem 1rem;gap:0.6rem;
+  }
+  .nav-tabs{order:3;width:100%;justify-content:center;}
+  .nav-tab{display:inline-flex;flex:1;justify-content:center;padding:7px 12px;}
+  .nav-right{gap:8px;}
+  .nav-user span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .main-body{padding:1rem;overflow-x:hidden;}
+  .login-shell{padding:2rem 1.4rem;}
+  .input-card-head{flex-wrap:wrap;gap:8px;}
+  .donut-wrap{flex-direction:column;align-items:flex-start;}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr;}
+  .dash-top{grid-template-columns:1fr;}
+  .pipeline{grid-template-columns:1fr;}
 }
 </style>
 </head>
@@ -605,32 +642,32 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
         <svg viewBox="0 0 24 24"><path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V6L12 2zm-1 13.5l-3.5-3.5 1.41-1.41L11 12.67l5.09-5.09L17.5 9 11 15.5z"/></svg>
       </div>
       <div class="login-title">Safe<span>Guard</span> AI</div>
-      <div class="login-sub">Cyber Threat Defense System</div>
+      <div class="login-sub">SMS Spam Classification Demo</div>
     </div>
 
-    <div class="status-bar">
+    <div class="status-bar checking" id="backendStatusBar">
       <div class="status-dot"></div>
-      SYSTEM ONLINE &nbsp;·&nbsp; NAIVE BAYES ENGINE READY &nbsp;·&nbsp; v3.0
+      <span id="backendStatusText">CHECKING API STATUS · MULTINOMIAL NB PIPELINE</span>
     </div>
 
     <div class="field-wrap">
-      <div class="field-label">
+      <label class="field-label" for="usernameInput">
         <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4-1.3 4-4s-1.3-4-4-4-4 1.3-4 4 1.3 4 4 4zm0 2c-2.7 0-8 1.4-8 4v2h16v-2c0-2.6-5.3-4-8-4z"/></svg>
         Operator ID
-      </div>
+      </label>
       <input class="field-input" type="text" id="usernameInput" placeholder="Enter your username" autocomplete="off"/>
     </div>
     <div class="field-wrap">
-      <div class="field-label">
+      <label class="field-label" for="passwordInput">
         <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/></svg>
         Access Key
-      </div>
+      </label>
       <input class="field-input" type="password" id="passwordInput" placeholder="Enter your password" autocomplete="off" onkeydown="if(event.key==='Enter')login()"/>
     </div>
 
-    <button class="login-btn" onclick="login()">Authenticate &amp; Enter</button>
-    <div class="login-err" id="loginErr">⚠ &nbsp; Invalid credentials. Use any username &amp; password.</div>
-    <div class="login-hint">Demo access — any <span>username</span> &amp; <span>password</span> combination</div>
+    <button class="login-btn" onclick="login()">Enter Demo Workspace</button>
+    <div class="login-err" id="loginErr">⚠ &nbsp; Please enter both a demo profile name and passcode.</div>
+    <div class="login-hint">Demo profile only — <span>no server authentication</span>; history is stored locally</div>
   </div>
 </div>
 
@@ -667,48 +704,50 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
     <div class="subpage active" id="subScanner">
       <div class="scanner-wrap">
 
+        <div class="storage-warn" id="storageWarn"></div>
+
         <!-- Stats -->
         <div class="stats-row">
           <div class="stat-card st-total">
             <div class="stat-num" id="totalCount">0</div>
-            <div class="stat-lbl">Emails Scanned</div>
+            <div class="stat-lbl">Messages Scanned</div>
             <div class="stat-ico">∑</div>
           </div>
           <div class="stat-card st-spam">
             <div class="stat-num" id="spamCount">0</div>
-            <div class="stat-lbl">Threats Detected</div>
+            <div class="stat-lbl">Likely Spam</div>
             <div class="stat-ico">⚠</div>
           </div>
           <div class="stat-card st-safe">
             <div class="stat-num" id="hamCount">0</div>
-            <div class="stat-lbl">Safe Emails</div>
+            <div class="stat-lbl">Likely Ham</div>
             <div class="stat-ico">✓</div>
           </div>
         </div>
 
         <!-- Pipeline -->
         <div class="pipeline-card">
-          <div class="pipeline-label">Detection Pipeline</div>
+          <div class="pipeline-label">Classification Pipeline (Trained on Deduplicated SMS Corpus)</div>
           <div class="pipeline">
             <div class="pipe-step">
               <div class="pipe-num">01</div>
               <div class="pipe-title">Input</div>
-              <div class="pipe-sub">Email text ingestion</div>
+              <div class="pipe-sub">Message text (≤10k chars)</div>
             </div>
             <div class="pipe-step">
               <div class="pipe-num">02</div>
-              <div class="pipe-title">Tokenize</div>
-              <div class="pipe-sub">CountVectorizer (3k vocab)</div>
+              <div class="pipe-title">Validate</div>
+              <div class="pipe-sub">Flask REST API checks</div>
             </div>
             <div class="pipe-step">
               <div class="pipe-num">03</div>
               <div class="pipe-title">TF-IDF</div>
-              <div class="pipe-sub">Feature weighting</div>
+              <div class="pipe-sub">Character n-grams (3-5), max 20k features</div>
             </div>
             <div class="pipe-step">
               <div class="pipe-num">04</div>
-              <div class="pipe-title">Predict</div>
-              <div class="pipe-sub">MultinomialNB output</div>
+              <div class="pipe-title">Classify</div>
+              <div class="pipe-sub">MultinomialNB probabilities</div>
             </div>
           </div>
         </div>
@@ -716,13 +755,14 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
         <!-- Input -->
         <div class="input-card">
           <div class="input-card-head">
-            <div class="pipeline-label" style="margin:0">Threat Analysis</div>
+            <div class="pipeline-label" style="margin:0">SMS / Message Classifier</div>
             <div class="model-pill">
               <div class="model-dot"></div>
-              Naive Bayes · Flask API
+              MultinomialNB + TF-IDF · Flask API
             </div>
           </div>
-          <textarea id="emailInput" placeholder="Paste or type email content here for threat analysis..."></textarea>
+          <label for="emailInput" class="pipeline-label">Message to classify</label>
+          <textarea id="emailInput" maxlength="10000" aria-label="SMS message to classify" placeholder="Paste or type SMS / message content here for spam classification..."></textarea>
           <div class="examples">
             <span class="ex-label">Try —</span>
             <button class="ex-btn ex-spam" onclick="loadExample('spam1')">Prize Winner</button>
@@ -730,16 +770,16 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
             <button class="ex-btn ex-ham"  onclick="loadExample('ham1')">Meeting Invite</button>
             <button class="ex-btn ex-ham"  onclick="loadExample('ham2')">Project Update</button>
           </div>
-          <button class="scan-btn" id="classifyBtn" onclick="classify()">▶ &nbsp; Run Threat Scan</button>
+          <button class="scan-btn" id="classifyBtn" onclick="classify()">▶ &nbsp; Run Classification</button>
         </div>
 
-        <div class="loading-bar" id="loadingBox">
-          Scanning with Naive Bayes Engine<span class="dots"></span>
+        <div class="loading-bar" id="loadingBox" role="status" aria-live="polite">
+          Classifying via Flask API<span class="dots"></span>
         </div>
-        <div class="error-box" id="errorBox"></div>
+        <div class="error-box" id="errorBox" role="alert" aria-live="assertive" tabindex="-1"></div>
 
         <!-- Result -->
-        <div class="result-card" id="resultBox">
+        <div class="result-card" id="resultBox" tabindex="-1" aria-live="polite">
           <div class="result-head">
             <div class="result-icon">
               <svg id="resultIcon" viewBox="0 0 24 24"></svg>
@@ -752,14 +792,15 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
           <div class="prog-track"><div class="prog-fill" id="progressFill"></div></div>
           <div class="prob-row">
             <div class="prob-box">
-              <div class="prob-lbl">Threat Probability</div>
+              <div class="prob-lbl">Estimated Spam Prob.</div>
               <div class="prob-val prob-spam" id="spamProb">—</div>
             </div>
             <div class="prob-box">
-              <div class="prob-lbl">Safe Probability</div>
+              <div class="prob-lbl">Estimated Ham Prob.</div>
               <div class="prob-val prob-ham" id="hamProb">—</div>
             </div>
           </div>
+          <div class="result-note" id="resultNote"></div>
         </div>
 
         <!-- Research References -->
@@ -797,7 +838,7 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
                 Almeida et al. (2011) — SMS Spam Filtering
                 <svg class="ext-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
               </a>
-              <div class="ref-desc">Introduces the SMS Spam Collection dataset (5,574 messages) used to train SafeGuard AI.</div>
+              <div class="ref-desc">Introduces the SMS Spam Collection dataset (5,572 rows in spam.csv; 5,157 unique messages after cleaning and deduplication) used to train SafeGuard AI.</div>
             </div>
           </div>
 
@@ -835,7 +876,7 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
           </div>
         </div><!-- /ref-card -->
 
-        <div class="page-footer">SafeGuard AI v3.0 &nbsp;·&nbsp; Naive Bayes + TF-IDF &nbsp;·&nbsp; AIML Project 2026</div>
+        <div class="page-footer">SafeGuard AI &nbsp;·&nbsp; SMS Spam Classifier (TF-IDF + MultinomialNB) &nbsp;·&nbsp; 5-Fold Stratified CV &amp; Holdout Eval</div>
 
       </div><!-- /scanner-wrap -->
     </div><!-- /subScanner -->
@@ -877,10 +918,10 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
               <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
                 <circle id="donutBg"    cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="14"/>
                 <circle id="donutSpam"  cx="50" cy="50" r="38" fill="none" stroke="#f43f5e" stroke-width="14"
-                  stroke-dasharray="0 239" stroke-dashoffset="60" transform="rotate(-90 50 50)"
+                  stroke-dasharray="0 239" stroke-dashoffset="0" transform="rotate(-90 50 50)"
                   style="transition:stroke-dasharray 0.8s ease;"/>
                 <circle id="donutSafe"  cx="50" cy="50" r="38" fill="none" stroke="#10b981" stroke-width="14"
-                  stroke-dasharray="0 239" stroke-dashoffset="60" transform="rotate(-90 50 50)"
+                  stroke-dasharray="0 239" stroke-dashoffset="0" transform="rotate(-90 50 50)"
                   style="transition:stroke-dasharray 0.8s ease;"/>
                 <text x="50" y="54" text-anchor="middle" font-size="14" font-family="'IBM Plex Mono',monospace" fill="#f0f8ff" id="donutCenter">0</text>
               </svg>
@@ -913,17 +954,17 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
         <div class="table-card">
           <div class="table-head">
             <div class="table-title">Scan History</div>
-            <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+            <button class="clear-btn" id="clearHistoryBtn" onclick="clearHistory()">Clear History</button>
           </div>
           <div style="overflow-x:auto;">
             <table class="dash-table">
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Email Excerpt</th>
-                  <th>Verdict</th>
-                  <th>Confidence</th>
-                  <th>Tokens</th>
+                  <th>Message Excerpt</th>
+                  <th>Prediction</th>
+                  <th>Est. Prob.</th>
+                  <th>Words</th>
                   <th>Timestamp</th>
                 </tr>
               </thead>
@@ -932,7 +973,7 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
                   <td colspan="6">
                     <div class="empty-state">
                       <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                      <p>No emails scanned yet. Run a threat scan to populate history.</p>
+                      <p>No messages scanned yet. Run a classification to populate history.</p>
                     </div>
                   </td>
                 </tr>
@@ -941,7 +982,7 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
           </div>
         </div>
 
-        <div class="page-footer">SafeGuard AI v3.0 &nbsp;·&nbsp; Session data only — resets on logout &nbsp;·&nbsp; AIML Project 2026</div>
+        <div class="page-footer">SafeGuard AI &nbsp;·&nbsp; History stored locally in browser (localStorage) per demo profile &nbsp;·&nbsp; Not verified security advice</div>
       </div>
     </div><!-- /subDashboard -->
 
@@ -1023,32 +1064,176 @@ textarea:disabled{opacity:0.45;cursor:not-allowed;}
   loop();
 })();
 
-/* ─── STATE ─── */
-const API_URL = 'http://localhost:5000/predict';
-let total=0, spamC=0, hamC=0;
+/* ─── CONFIGURATION & STATE ─── */
+// Configurable API base URL:
+// Defaults to same-origin ('') when served by app.py.
+// Override via window.SAFEGUARD_API_BASE_URL (e.g. 'http://127.0.0.1:5000') if hosted separately.
+const API_BASE_URL = (
+  typeof window.SAFEGUARD_API_BASE_URL === 'string'
+    ? window.SAFEGUARD_API_BASE_URL
+    : (window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '')
+).replace(/\/+$/, '');
+const PREDICT_URL = `${API_BASE_URL}/predict`;
+const HEALTH_URL = `${API_BASE_URL}/health`;
+const MAX_TEXT_LENGTH = 10000;
+const REQUEST_TIMEOUT_MS = 15000;
+const FALLBACK_PROB_NOTE =
+  'Scores are estimated class probabilities from a Multinomial Naive Bayes SMS model, not guaranteed certainty or a verified security verdict.';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+let total = 0, spamC = 0, hamC = 0;
 let scanHistory = [];
 let currentUser = '';
+let isRequestPending = false;
+let storageCorrupted = false;
+let clearConfirmTimer = null;
+let awaitingClearConfirm = false;
+
+/* ─── SAFE HELPERS ─── */
+function clampPercent(value){
+  const n = Number(value);
+  if(!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(100, n));
+}
+
+function showStorageWarning(msg){
+  const el = document.getElementById('storageWarn');
+  if(!el) return;
+  if(!msg){
+    el.style.display = 'none';
+    el.textContent = '';
+    return;
+  }
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+}
+
+function recalcCountsFromHistory(){
+  total = scanHistory.length;
+  spamC = scanHistory.filter(item => item.label === 'spam').length;
+  hamC = total - spamC;
+}
+
+function sanitizeHistoryEntry(entry, fallbackId){
+  if(!entry || typeof entry !== 'object') return null;
+  if(typeof entry.text !== 'string') return null;
+  if(entry.label !== 'spam' && entry.label !== 'ham') return null;
+
+  const idNum = Number(entry.id);
+  const wordsNum = Number(entry.tokens);
+  const spamProb = entry.spam === null || entry.spam === undefined ? null : clampPercent(entry.spam);
+  const hamProb = entry.ham === null || entry.ham === undefined ? null : clampPercent(entry.ham);
+  const conf = entry.conf === null || entry.conf === undefined ? null : clampPercent(entry.conf);
+
+  return {
+    id: Number.isInteger(idNum) && idNum > 0 ? idNum : fallbackId,
+    text: entry.text.slice(0, MAX_TEXT_LENGTH),
+    label: entry.label,
+    conf: conf === null ? null : Math.round(conf * 10) / 10,
+    spam: spamProb === null ? null : Math.round(spamProb * 10) / 10,
+    ham: hamProb === null ? null : Math.round(hamProb * 10) / 10,
+    tokens: Number.isInteger(wordsNum) && wordsNum >= 0 ? wordsNum : countWords(entry.text),
+    ts: typeof entry.ts === 'string' ? entry.ts.slice(0, 32) : '—'
+  };
+}
+
+function countWords(text){
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function formatProb(val){
+  return val === null || val === undefined ? 'N/A' : `${val}%`;
+}
 
 /* ─── PERSISTENCE HELPERS ─── */
 function storageKey(user){ return 'safeguard_history_' + user; }
 
 function saveHistory(){
   if(!currentUser) return;
-  localStorage.setItem(storageKey(currentUser), JSON.stringify({
-    total, spamC, hamC, scanHistory
-  }));
+  if(storageCorrupted){
+    showStorageWarning('Existing stored history is unreadable; new scans are kept in memory only so nothing is overwritten.');
+    return;
+  }
+  try{
+    localStorage.setItem(storageKey(currentUser), JSON.stringify({
+      version: 2,
+      total,
+      spamC,
+      hamC,
+      scanHistory
+    }));
+  }catch(e){
+    showStorageWarning('Could not save history to localStorage (storage may be full or disabled). Scans remain in memory for this view.');
+  }
 }
 
 function loadHistory(user){
-  const raw = localStorage.getItem(storageKey(user));
-  if(!raw) return;
+  total = 0; spamC = 0; hamC = 0;
+  scanHistory = [];
+  storageCorrupted = false;
+  showStorageWarning('');
+
+  let raw = null;
   try{
-    const d = JSON.parse(raw);
-    total       = d.total       || 0;
-    spamC       = d.spamC       || 0;
-    hamC        = d.hamC        || 0;
-    scanHistory = d.scanHistory || [];
-  }catch(e){ total=0;spamC=0;hamC=0;scanHistory=[]; }
+    raw = localStorage.getItem(storageKey(user));
+  }catch(e){
+    showStorageWarning('Browser localStorage is unavailable. History will only persist in memory.');
+    return;
+  }
+  if(!raw) return;
+
+  try{
+    const parsed = JSON.parse(raw);
+    if(!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.scanHistory)){
+      storageCorrupted = true;
+      showStorageWarning('Stored history data was malformed. Existing data was left untouched; new scans stay in memory only.');
+      return;
+    }
+    const valid = [];
+    let droppedCount = 0;
+    parsed.scanHistory.forEach((entry, idx) => {
+      const clean = sanitizeHistoryEntry(entry, parsed.scanHistory.length - idx);
+      if(clean) valid.push(clean);
+      else droppedCount++;
+    });
+    scanHistory = valid;
+    recalcCountsFromHistory();
+    if(droppedCount > 0){
+      showStorageWarning(`Skipped ${droppedCount} malformed history entr${droppedCount === 1 ? 'y' : 'ies'}.`);
+    }
+  }catch(e){
+    storageCorrupted = true;
+    showStorageWarning('Stored history JSON could not be parsed. Existing data was left untouched; new scans stay in memory only.');
+  }
+}
+
+/* ─── BACKEND HEALTH CHECK ─── */
+async function checkBackendHealth(){
+  const bar = document.getElementById('backendStatusBar');
+  const text = document.getElementById('backendStatusText');
+  if(!bar || !text) return;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try{
+    const res = await fetch(HEALTH_URL, {method: 'GET', signal: controller.signal});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if(data && data.model_loaded === true){
+      bar.className = 'status-bar';
+      const modelName = typeof data.model_name === 'string' ? data.model_name : 'pipeline';
+      text.textContent = `API ONLINE · ${modelName.toUpperCase()} READY`;
+    }else{
+      bar.className = 'status-bar offline';
+      text.textContent = 'API DEGRADED · MODEL NOT READY';
+    }
+  }catch(e){
+    bar.className = 'status-bar offline';
+    text.textContent = 'BACKEND UNREACHABLE · START app.py TO CLASSIFY';
+  }finally{
+    clearTimeout(timer);
+  }
 }
 
 const examples = {
@@ -1063,121 +1248,229 @@ function login(){
   const u = document.getElementById('usernameInput').value.trim();
   const p = document.getElementById('passwordInput').value.trim();
   const err = document.getElementById('loginErr');
-  if(!u||!p){err.style.display='block';err.textContent='⚠ Please enter both username and password.';return;}
+  if(!u || !p){
+    err.style.display = 'block';
+    err.textContent = '⚠ Please enter both a demo profile name and passcode.';
+    return;
+  }
   currentUser = u;
   loadHistory(u);
   document.getElementById('navUsername').textContent = u;
-  document.getElementById('navAvatar').textContent   = u.substring(0,2).toUpperCase();
-  err.style.display='none';
+  document.getElementById('navAvatar').textContent = u.substring(0, 2).toUpperCase();
+  err.style.display = 'none';
   updateStats();
   updateDashboard();
   document.getElementById('loginPage').classList.remove('active');
   document.getElementById('mainPage').classList.add('active');
+  document.getElementById('emailInput').focus();
+}
+
+function resetClearConfirm(){
+  awaitingClearConfirm = false;
+  if(clearConfirmTimer){
+    clearTimeout(clearConfirmTimer);
+    clearConfirmTimer = null;
+  }
+  const btn = document.getElementById('clearHistoryBtn');
+  if(btn) btn.textContent = 'Clear History';
 }
 
 function logout(){
-  currentUser='';
-  total=0;spamC=0;hamC=0;scanHistory=[];
-  document.getElementById('emailInput').value='';
-  document.getElementById('resultBox').style.display='none';
-  document.getElementById('errorBox').style.display='none';
+  currentUser = '';
+  total = 0; spamC = 0; hamC = 0;
+  scanHistory = [];
+  storageCorrupted = false;
+  resetClearConfirm();
+  showStorageWarning('');
+  document.getElementById('emailInput').value = '';
+  hideAll();
   updateStats();
   updateDashboard();
   switchTab('scanner');
   document.getElementById('mainPage').classList.remove('active');
   document.getElementById('loginPage').classList.add('active');
-  document.getElementById('usernameInput').value='';
-  document.getElementById('passwordInput').value='';
+  document.getElementById('usernameInput').value = '';
+  document.getElementById('passwordInput').value = '';
+  checkBackendHealth();
 }
 
 /* ─── TAB SWITCH ─── */
 function switchTab(tab){
-  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
-    const tabs = ['scanner','dashboard'];
-    t.classList.toggle('active', tabs[i]===tab);
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    const tabs = ['scanner', 'dashboard'];
+    t.classList.toggle('active', tabs[i] === tab);
   });
-  document.getElementById('subScanner').classList.toggle('active',   tab==='scanner');
-  document.getElementById('subDashboard').classList.toggle('active', tab==='dashboard');
-  if(tab==='dashboard') updateDashboard();
+  document.getElementById('subScanner').classList.toggle('active', tab === 'scanner');
+  document.getElementById('subDashboard').classList.toggle('active', tab === 'dashboard');
+  if(tab === 'dashboard') updateDashboard();
 }
 
 /* ─── EXAMPLES ─── */
 function loadExample(k){
-  document.getElementById('emailInput').value = examples[k];
-  hideAll();
+  if(Object.prototype.hasOwnProperty.call(examples, k)){
+    document.getElementById('emailInput').value = examples[k];
+    hideAll();
+  }
 }
 
 function hideAll(){
-  document.getElementById('resultBox').style.display='none';
-  document.getElementById('errorBox').style.display='none';
-  document.getElementById('loadingBox').style.display='none';
+  document.getElementById('resultBox').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('loadingBox').style.display = 'none';
 }
 
 function setLoading(on){
-  const btn=document.getElementById('classifyBtn');
-  const ta =document.getElementById('emailInput');
-  const lb =document.getElementById('loadingBox');
-  btn.disabled=on; ta.disabled=on;
-  btn.innerHTML = on ? '⏳ &nbsp; Scanning...' : '▶ &nbsp; Run Threat Scan';
-  lb.style.display = on?'block':'none';
+  const btn = document.getElementById('classifyBtn');
+  const ta = document.getElementById('emailInput');
+  const lb = document.getElementById('loadingBox');
+  btn.disabled = on;
+  ta.disabled = on;
+  btn.textContent = on ? '⏳  Classifying...' : '▶  Run Classification';
+  lb.style.display = on ? 'block' : 'none';
 }
 
 function showError(msg){
-  const b=document.getElementById('errorBox');
-  b.textContent='⚠ '+msg; b.style.display='block';
-  document.getElementById('resultBox').style.display='none';
+  const b = document.getElementById('errorBox');
+  b.textContent = '⚠ ' + msg;
+  b.style.display = 'block';
+  document.getElementById('resultBox').style.display = 'none';
+  b.focus();
 }
 
 /* ─── CLASSIFY ─── */
 async function classify(){
-  const text = document.getElementById('emailInput').value.trim();
-  if(!text){alert('Please enter some email text first.');return;}
-  hideAll(); setLoading(true);
-  try{
-    const res  = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
-    const data = await res.json();
-    if(!res.ok){showError(data.error||'Server error. Please try again.');return;}
+  if(isRequestPending) return;
 
-    const isSpam = data.label==='spam';
-    const confR  = Math.round(data.confidence);
-    const words  = text.split(/\s+/).length;
-    const now    = new Date();
+  const text = document.getElementById('emailInput').value.trim();
+  if(!text){
+    showError('Please enter some message text first.');
+    return;
+  }
+  if(text.length > MAX_TEXT_LENGTH){
+    showError(`Message exceeds maximum length of ${MAX_TEXT_LENGTH} characters.`);
+    return;
+  }
+
+  hideAll();
+  isRequestPending = true;
+  setLoading(true);
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try{
+    const res = await fetch(PREDICT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text}),
+      signal: controller.signal
+    });
+
+    const rawBody = await res.text();
+    let data = null;
+    try{
+      data = rawBody ? JSON.parse(rawBody) : null;
+    }catch(_parseErr){
+      if(!res.ok){
+        showError(`Server returned HTTP ${res.status} (${res.statusText || 'error'}) with an invalid response.`);
+      }else{
+        showError('Server returned an invalid JSON response.');
+      }
+      return;
+    }
+
+    if(!res.ok){
+      if(res.status === 429){
+        const retryHeader = res.headers && typeof res.headers.get === 'function'
+          ? res.headers.get('Retry-After')
+          : null;
+        const retrySecs = (data && Number.isFinite(Number(data.retry_after_seconds)) && Number(data.retry_after_seconds) > 0)
+          ? Math.ceil(Number(data.retry_after_seconds))
+          : (retryHeader && Number.isFinite(Number(retryHeader)) && Number(retryHeader) > 0
+            ? Math.ceil(Number(retryHeader))
+            : null);
+        const rateMsg = retrySecs !== null
+          ? `Rate limit exceeded. Please wait ${retrySecs} second${retrySecs === 1 ? '' : 's'} before trying again.`
+          : ((data && typeof data.error === 'string' && data.error)
+            ? data.error
+            : 'Rate limit exceeded. Please wait before trying again.');
+        showError(rateMsg);
+        return;
+      }
+      const msg = (data && typeof data.error === 'string' && data.error)
+        ? data.error
+        : `Server returned HTTP ${res.status} (${res.statusText || 'request failed'}).`;
+      showError(msg);
+      return;
+    }
+
+    if(!data || (data.label !== 'spam' && data.label !== 'ham')){
+      showError('Server returned an unexpected prediction payload.');
+      return;
+    }
+
+    const isSpam = data.label === 'spam';
+    const hasProbs = (
+      typeof data.spam_prob === 'number' && Number.isFinite(data.spam_prob) &&
+      typeof data.ham_prob === 'number' && Number.isFinite(data.ham_prob)
+    );
+    const spamProb = hasProbs ? clampPercent(data.spam_prob) : null;
+    const hamProb = hasProbs ? clampPercent(data.ham_prob) : null;
+    const confVal = (typeof data.confidence === 'number' && Number.isFinite(data.confidence))
+      ? clampPercent(data.confidence)
+      : (hasProbs ? (isSpam ? spamProb : hamProb) : null);
+
+    const words = countWords(text);
+    const now = new Date();
+    const noteText = (typeof data.note === 'string' && data.note.trim())
+      ? data.note.trim()
+      : FALLBACK_PROB_NOTE;
 
     const box = document.getElementById('resultBox');
-    box.className = 'result-card '+(isSpam?'spam':'ham');
-    box.style.display='block';
+    box.className = 'result-card ' + (isSpam ? 'spam' : 'ham');
+    box.style.display = 'block';
 
-    document.getElementById('resultLabel').textContent = isSpam ? 'THREAT DETECTED' : 'EMAIL SAFE';
+    document.getElementById('resultLabel').textContent = isSpam ? 'LIKELY SPAM' : 'LIKELY HAM';
     document.getElementById('resultIcon').setAttribute('d',
       isSpam
-      ? 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'
-      : 'M12 2L3 6v6c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V6L12 2zm-1 13.5l-3.5-3.5 1.41-1.41L11 12.67l5.09-5.09L17.5 9 11 15.5z'
+        ? 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'
+        : 'M12 2L3 6v6c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V6L12 2zm-1 13.5l-3.5-3.5 1.41-1.41L11 12.67l5.09-5.09L17.5 9 11 15.5z'
     );
-    document.getElementById('resultConf').innerHTML =
-      `CONFIDENCE &nbsp;/ ${confR}% &nbsp;&nbsp;&nbsp; TOKENS &nbsp;/ ${words} &nbsp;&nbsp;&nbsp; ENGINE &nbsp;/ NAIVE BAYES`;
-    document.getElementById('progressFill').style.width = confR+'%';
-    document.getElementById('spamProb').textContent = data.spam_prob+'%';
-    document.getElementById('hamProb').textContent  = data.ham_prob+'%';
 
-    total++; if(isSpam)spamC++;else hamC++;
+    const probSummary = confVal !== null ? `EST. PROB. ${Math.round(confVal)}%` : 'EST. PROB. N/A';
+    document.getElementById('resultConf').textContent =
+      `${probSummary}   ·   WORDS ${words}   ·   MODEL: MULTINOMIAL NB (TF-IDF)`;
+    document.getElementById('progressFill').style.width = `${confVal !== null ? Math.round(confVal) : 0}%`;
+    document.getElementById('spamProb').textContent = formatProb(spamProb);
+    document.getElementById('hamProb').textContent = formatProb(hamProb);
+    document.getElementById('resultNote').textContent = noteText;
+
+    const nextId = scanHistory.reduce((mx, item) => Math.max(mx, item.id || 0), 0) + 1;
+    scanHistory.unshift({
+      id: nextId,
+      text: text,
+      label: data.label,
+      conf: confVal === null ? null : Math.round(confVal * 10) / 10,
+      spam: spamProb === null ? null : Math.round(spamProb * 10) / 10,
+      ham: hamProb === null ? null : Math.round(hamProb * 10) / 10,
+      tokens: words,
+      ts: now.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', second: '2-digit'})
+    });
+    recalcCountsFromHistory();
     updateStats();
     saveHistory();
 
-    scanHistory.unshift({
-      id:   total,
-      text: text,
-      label:data.label,
-      conf: data.confidence,
-      spam: data.spam_prob,
-      ham:  data.ham_prob,
-      tokens: words,
-      ts:   now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
-    });
-
-    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    box.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    box.focus({preventScroll: true});
   }catch(err){
-    showError('Could not connect to Flask server. Make sure app.py is running on localhost:5000.');
+    if(err && err.name === 'AbortError'){
+      showError('Request timed out while waiting for the API server. Please try again.');
+    }else{
+      showError('Could not connect to the backend API. Make sure app.py is running and reachable.');
+    }
   }finally{
+    clearTimeout(timeoutId);
+    isRequestPending = false;
     setLoading(false);
   }
 }
@@ -1185,78 +1478,181 @@ async function classify(){
 /* ─── UPDATE LIVE STATS ─── */
 function updateStats(){
   document.getElementById('totalCount').textContent = total;
-  document.getElementById('spamCount').textContent  = spamC;
-  document.getElementById('hamCount').textContent   = hamC;
+  document.getElementById('spamCount').textContent = spamC;
+  document.getElementById('hamCount').textContent = hamC;
+}
+
+/* ─── SAFE DOM BUILDERS ─── */
+function createEmptyMailSvg(){
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z');
+  svg.appendChild(path);
+  return svg;
 }
 
 /* ─── DASHBOARD ─── */
 function updateDashboard(){
-  /* KPIs */
-  const rate = total ? Math.round(spamC/total*100) : 0;
+  const rate = total ? Math.round((spamC / total) * 100) : 0;
   document.getElementById('d-total').textContent = total;
-  document.getElementById('d-spam').textContent  = spamC;
-  document.getElementById('d-safe').textContent  = hamC;
-  document.getElementById('d-rate').textContent  = rate+'%';
+  document.getElementById('d-spam').textContent = spamC;
+  document.getElementById('d-safe').textContent = hamC;
+  document.getElementById('d-rate').textContent = `${rate}%`;
 
-  /* Donut */
-  const circ = 2*Math.PI*38;
-  const spamArc = total ? (spamC/total)*circ : 0;
-  const safeArc = total ? (hamC/total)*circ  : 0;
+  /* Donut (starts at 12 o'clock due to rotate(-90 50 50), offset=0) */
+  const circ = 2 * Math.PI * 38;
+  const spamArc = total ? (spamC / total) * circ : 0;
+  const safeArc = total ? (hamC / total) * circ : 0;
   const spamEl = document.getElementById('donutSpam');
   const safeEl = document.getElementById('donutSafe');
   spamEl.setAttribute('stroke-dasharray', `${spamArc} ${circ}`);
+  spamEl.setAttribute('stroke-dashoffset', '0');
   safeEl.setAttribute('stroke-dasharray', `${safeArc} ${circ}`);
-  safeEl.setAttribute('stroke-dashoffset', 60 - spamArc);
+  safeEl.setAttribute('stroke-dashoffset', String(-spamArc));
   document.getElementById('donutCenter').textContent = total;
   document.getElementById('leg-spam').textContent = spamC;
   document.getElementById('leg-safe').textContent = hamC;
 
   /* Bar chart - last 5 */
   const barDiv = document.getElementById('barChart');
-  const last5  = scanHistory.slice(0,5);
+  const last5 = scanHistory.slice(0, 5);
   if(!last5.length){
-    barDiv.innerHTML='<div style="color:var(--gray-dim);font-size:12px;font-family:var(--font-mono);padding-top:1rem;">No scans yet in this session.</div>';
-  } else {
-    barDiv.innerHTML = last5.map((s,i)=>`
-      <div class="bar-row">
-        <div class="bar-lbl">#${s.id}</div>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${s.conf}%;background:${s.label==='spam'?'var(--red)':'var(--green)'}"></div>
-        </div>
-        <div class="bar-num">${s.conf}%</div>
-      </div>`).join('');
+    const emptyMsg = document.createElement('div');
+    emptyMsg.style.color = 'var(--gray-dim)';
+    emptyMsg.style.fontSize = '12px';
+    emptyMsg.style.fontFamily = 'var(--font-mono)';
+    emptyMsg.style.paddingTop = '1rem';
+    emptyMsg.textContent = 'No scans yet.';
+    barDiv.replaceChildren(emptyMsg);
+  }else{
+    const frag = document.createDocumentFragment();
+    last5.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'bar-lbl';
+      lbl.textContent = `#${s.id}`;
+
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      const pct = s.conf === null ? 0 : clampPercent(s.conf);
+      fill.style.width = `${pct}%`;
+      fill.style.background = s.label === 'spam' ? 'var(--red)' : 'var(--green)';
+      track.appendChild(fill);
+
+      const num = document.createElement('div');
+      num.className = 'bar-num';
+      num.textContent = formatProb(s.conf);
+
+      row.append(lbl, track, num);
+      frag.appendChild(row);
+    });
+    barDiv.replaceChildren(frag);
   }
 
-  /* Table */
+  /* History Table */
   const tbody = document.getElementById('historyBody');
   if(!scanHistory.length){
-    tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg><p>No emails scanned yet. Run a threat scan to populate history.</p></div></td></tr>`;
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 6;
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    const p = document.createElement('p');
+    p.textContent = 'No messages scanned yet. Run a classification to populate history.';
+    empty.append(createEmptyMailSvg(), p);
+    td.appendChild(empty);
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
     return;
   }
-  tbody.innerHTML = scanHistory.map(s=>`
-    <tr>
-      <td><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-dim)">${String(s.id).padStart(3,'0')}</span></td>
-      <td class="email-cell" title="${s.text.replace(/"/g,'&quot;')}">${s.text.substring(0,80)}${s.text.length>80?'…':''}</td>
-      <td><span class="verdict-pill ${s.label==='spam'?'v-spam':'v-ham'}"><span class="v-dot"></span>${s.label==='spam'?'THREAT':'SAFE'}</span></td>
-      <td>
-        <div class="conf-bar-wrap">
-          <div class="conf-bar-bg"><div class="conf-bar-fill" style="width:${s.conf}%;background:${s.label==='spam'?'var(--red)':'var(--green)'}"></div></div>
-          <div class="conf-val">${s.conf}%</div>
-        </div>
-      </td>
-      <td><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray)">${s.tokens}</span></td>
-      <td class="ts-cell">${s.ts}</td>
-    </tr>`).join('');
+
+  const frag = document.createDocumentFragment();
+  scanHistory.forEach(s => {
+    const tr = document.createElement('tr');
+
+    const tdId = document.createElement('td');
+    const idSpan = document.createElement('span');
+    idSpan.style.fontFamily = 'var(--font-mono)';
+    idSpan.style.fontSize = '11px';
+    idSpan.style.color = 'var(--gray-dim)';
+    idSpan.textContent = String(s.id).padStart(3, '0');
+    tdId.appendChild(idSpan);
+
+    const tdMsg = document.createElement('td');
+    tdMsg.className = 'email-cell';
+    tdMsg.title = s.text;
+    tdMsg.textContent = s.text.length > 80 ? `${s.text.substring(0, 80)}…` : s.text;
+
+    const tdVerdict = document.createElement('td');
+    const pill = document.createElement('span');
+    const isSpam = s.label === 'spam';
+    pill.className = `verdict-pill ${isSpam ? 'v-spam' : 'v-ham'}`;
+    const dot = document.createElement('span');
+    dot.className = 'v-dot';
+    pill.append(dot, document.createTextNode(isSpam ? 'SPAM' : 'HAM'));
+    tdVerdict.appendChild(pill);
+
+    const tdConf = document.createElement('td');
+    const confWrap = document.createElement('div');
+    confWrap.className = 'conf-bar-wrap';
+    const confBg = document.createElement('div');
+    confBg.className = 'conf-bar-bg';
+    const confFill = document.createElement('div');
+    confFill.className = 'conf-bar-fill';
+    confFill.style.width = `${s.conf === null ? 0 : clampPercent(s.conf)}%`;
+    confFill.style.background = isSpam ? 'var(--red)' : 'var(--green)';
+    confBg.appendChild(confFill);
+    const confVal = document.createElement('div');
+    confVal.className = 'conf-val';
+    confVal.textContent = formatProb(s.conf);
+    confWrap.append(confBg, confVal);
+    tdConf.appendChild(confWrap);
+
+    const tdWords = document.createElement('td');
+    const wordsSpan = document.createElement('span');
+    wordsSpan.style.fontFamily = 'var(--font-mono)';
+    wordsSpan.style.fontSize = '11px';
+    wordsSpan.style.color = 'var(--gray)';
+    wordsSpan.textContent = String(s.tokens);
+    tdWords.appendChild(wordsSpan);
+
+    const tdTs = document.createElement('td');
+    tdTs.className = 'ts-cell';
+    tdTs.textContent = s.ts;
+
+    tr.append(tdId, tdMsg, tdVerdict, tdConf, tdWords, tdTs);
+    frag.appendChild(tr);
+  });
+  tbody.replaceChildren(frag);
 }
 
 function clearHistory(){
-  if(!scanHistory.length) return;
-  if(!confirm('Clear all scan history for this session?')) return;
-  total=0;spamC=0;hamC=0;scanHistory=[];
+  if(!scanHistory.length && !storageCorrupted) return;
+  const btn = document.getElementById('clearHistoryBtn');
+  if(!awaitingClearConfirm){
+    awaitingClearConfirm = true;
+    if(btn) btn.textContent = 'Confirm Clear?';
+    clearConfirmTimer = setTimeout(resetClearConfirm, 3000);
+    return;
+  }
+  resetClearConfirm();
+  scanHistory = [];
+  storageCorrupted = false;
+  recalcCountsFromHistory();
+  showStorageWarning('');
   saveHistory();
   updateStats();
   updateDashboard();
 }
+
+/* ─── INIT ─── */
+checkBackendHealth();
 </script>
 </body>
 </html>

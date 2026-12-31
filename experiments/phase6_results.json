@@ -1,0 +1,809 @@
+{
+  "generated_at_utc": "2026-12-30T23:21:21.611224+00:00",
+  "random_state": 42,
+  "cv_folds": 5,
+  "split_leakage_check": {
+    "exact_overlap_count": 0,
+    "normalized_overlap_count": 0
+  },
+  "baseline_verification": {
+    "model_sha256": "523195cd2811dd3b100e558be4e6a633bfce08219c0fe3de3c00bb65941bc001",
+    "matches_metadata": true,
+    "accuracy": 0.9641472868217055,
+    "precision": 1.0,
+    "recall": 0.7109375,
+    "f1": 0.8310502283105022,
+    "false_negative_rate": 0.2890625,
+    "confusion_matrix": {
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "matrix": [
+        [
+          904,
+          0
+        ],
+        [
+          37,
+          91
+        ]
+      ],
+      "tn": 904,
+      "fp": 0,
+      "fn": 37,
+      "tp": 91
+    }
+  },
+  "false_negative_analysis": {
+    "purpose": "diagnostic_only_not_used_for_tuning",
+    "false_negatives": {
+      "count": 37,
+      "char_length": {
+        "mean": 130.2,
+        "median": 139,
+        "min": 47,
+        "max": 163
+      },
+      "word_count": {
+        "mean": 24.2,
+        "median": 25,
+        "min": 8,
+        "max": 35
+      },
+      "known_vocab_tokens": {
+        "mean": 11.54,
+        "median": 13
+      },
+      "oov_rate_mean": 0.199,
+      "stopword_removal_share": 0.362,
+      "spam_prob": {
+        "mean": 0.2389,
+        "median": 0.247,
+        "min": 0.0023,
+        "max": 0.4926
+      },
+      "pattern_counts": {
+        "all_tokens_oov": 0,
+        "few_known_tokens_le_3": 1,
+        "short_message_le_12_words": 3,
+        "contains_url_or_domain": 5,
+        "contains_phone_or_shortcode": 20,
+        "contains_currency_or_offer_term": 19,
+        "contains_alphanumeric_obfuscation": 17,
+        "contains_allcaps_word": 24,
+        "contains_any_digit": 32,
+        "prob_0.30_to_0.50_near_boundary": 15,
+        "prob_0.15_to_0.30_moderate": 10,
+        "prob_lt_0.15_low": 12
+      }
+    },
+    "true_positives_comparison": {
+      "count": 91,
+      "char_length": {
+        "mean": 142.3,
+        "median": 149,
+        "min": 30,
+        "max": 183
+      },
+      "word_count": {
+        "mean": 23.9,
+        "median": 25,
+        "min": 3,
+        "max": 34
+      },
+      "known_vocab_tokens": {
+        "mean": 14.71,
+        "median": 15
+      },
+      "oov_rate_mean": 0.102,
+      "stopword_removal_share": 0.306,
+      "spam_prob": {
+        "mean": 0.8369,
+        "median": 0.8809,
+        "min": 0.5041,
+        "max": 0.9963
+      },
+      "pattern_counts": {
+        "all_tokens_oov": 0,
+        "few_known_tokens_le_3": 0,
+        "short_message_le_12_words": 4,
+        "contains_url_or_domain": 13,
+        "contains_phone_or_shortcode": 81,
+        "contains_currency_or_offer_term": 59,
+        "contains_alphanumeric_obfuscation": 61,
+        "contains_allcaps_word": 72,
+        "contains_any_digit": 90,
+        "prob_0.30_to_0.50_near_boundary": 0,
+        "prob_0.15_to_0.30_moderate": 0,
+        "prob_lt_0.15_low": 0
+      }
+    },
+    "notable_spam_relevant_words_in_sklearn_stopwords": [
+      "back",
+      "call",
+      "find",
+      "get",
+      "have",
+      "inc",
+      "ltd",
+      "no",
+      "now",
+      "only",
+      "over",
+      "per",
+      "please",
+      "show",
+      "up",
+      "via",
+      "you",
+      "your"
+    ]
+  },
+  "cv_experiments_sorted_by_f1": [
+    {
+      "name": "mnb_a0.2_charwb_3_5",
+      "rationale": "Char n-grams (char_wb 3-5, max=20k) for obfuscated/numeric SMS spam",
+      "supports_proba": true,
+      "accuracy_mean": 0.9861818181818182,
+      "accuracy_std": 0.0021134055483833705,
+      "precision_mean": 0.9736287570004156,
+      "precision_std": 0.015546581659774931,
+      "recall_mean": 0.9143346659051972,
+      "recall_std": 0.02439348696771661,
+      "f1_mean": 0.942686960236552,
+      "f1_std": 0.009625525918256382,
+      "fnr_mean": 0.08566533409480295,
+      "fnr_std": 0.024393486967716614,
+      "cv_total_time_s": 2.564,
+      "fit_time_mean_s": 0.4061
+    },
+    {
+      "name": "mnb_a0.2",
+      "rationale": "Lower Laplace smoothing (alpha=0.2)",
+      "supports_proba": true,
+      "accuracy_mean": 0.9835151515151516,
+      "accuracy_std": 0.002929223266325976,
+      "precision_mean": 0.9889802297574155,
+      "precision_std": 0.007111264777401234,
+      "recall_mean": 0.8773843517989721,
+      "recall_std": 0.02032963500879886,
+      "f1_mean": 0.9297487415427568,
+      "f1_std": 0.013285897800308885,
+      "fnr_mean": 0.12261564820102797,
+      "fnr_std": 0.02032963500879886,
+      "cv_total_time_s": 0.432,
+      "fit_time_mean_s": 0.0586
+    },
+    {
+      "name": "mnb_a0.2_sublinear",
+      "rationale": "Sublinear TF scaling with alpha=0.2",
+      "supports_proba": true,
+      "accuracy_mean": 0.9835151515151516,
+      "accuracy_std": 0.002929223266325976,
+      "precision_mean": 0.9889802297574155,
+      "precision_std": 0.007111264777401234,
+      "recall_mean": 0.8773843517989721,
+      "recall_std": 0.02032963500879886,
+      "f1_mean": 0.9297487415427568,
+      "f1_std": 0.013285897800308885,
+      "fnr_mean": 0.12261564820102797,
+      "fnr_std": 0.02032963500879886,
+      "cv_total_time_s": 0.422,
+      "fit_time_mean_s": 0.0566
+    },
+    {
+      "name": "linear_svc_balanced",
+      "rationale": "LinearSVC(class_weight='balanced') linear margin baseline (no native predict_proba)",
+      "supports_proba": false,
+      "accuracy_mean": 0.9818181818181818,
+      "accuracy_std": 0.005027016085655238,
+      "precision_mean": 0.9403169898919751,
+      "precision_std": 0.02822113283288265,
+      "recall_mean": 0.9124119550732914,
+      "recall_std": 0.014029496862656378,
+      "f1_mean": 0.926071242871877,
+      "f1_std": 0.020141931241507816,
+      "fnr_mean": 0.0875880449267085,
+      "fnr_std": 0.014029496862656378,
+      "cv_total_time_s": 0.772,
+      "fit_time_mean_s": 0.119
+    },
+    {
+      "name": "mnb_a0.1",
+      "rationale": "Stronger sensitivity to rare spam terms (alpha=0.1)",
+      "supports_proba": true,
+      "accuracy_mean": 0.9823030303030302,
+      "accuracy_std": 0.003562894171321009,
+      "precision_mean": 0.9662327381492142,
+      "precision_std": 0.01186630327514074,
+      "recall_mean": 0.8890538739767753,
+      "recall_std": 0.0252907670475687,
+      "f1_mean": 0.9258487232964088,
+      "f1_std": 0.01585889085017458,
+      "fnr_mean": 0.1109461260232248,
+      "fnr_std": 0.0252907670475687,
+      "cv_total_time_s": 0.416,
+      "fit_time_mean_s": 0.0582
+    },
+    {
+      "name": "mnb_a0.2_ngram12",
+      "rationale": "Unigrams + bigrams (max=20k) with alpha=0.2 to capture spam phrases",
+      "supports_proba": true,
+      "accuracy_mean": 0.9820606060606062,
+      "accuracy_std": 0.004561184902357994,
+      "precision_mean": 0.9975609756097562,
+      "precision_std": 0.004878048780487809,
+      "recall_mean": 0.857852655625357,
+      "recall_std": 0.03359537674055872,
+      "f1_mean": 0.9221663796071059,
+      "f1_std": 0.021736399801470737,
+      "fnr_mean": 0.14214734437464308,
+      "fnr_std": 0.03359537674055873,
+      "cv_total_time_s": 0.686,
+      "fit_time_mean_s": 0.104
+    },
+    {
+      "name": "mnb_a0.2_max5k",
+      "rationale": "Smaller vocab cap (max=5k) with alpha=0.2",
+      "supports_proba": true,
+      "accuracy_mean": 0.9806060606060607,
+      "accuracy_std": 0.0031608254085831225,
+      "precision_mean": 0.974135563459076,
+      "precision_std": 0.015206057301857923,
+      "recall_mean": 0.8676375404530745,
+      "recall_std": 0.02617960960020285,
+      "f1_mean": 0.9174938503499931,
+      "f1_std": 0.01459217585596276,
+      "fnr_mean": 0.13236245954692555,
+      "fnr_std": 0.02617960960020285,
+      "cv_total_time_s": 0.433,
+      "fit_time_mean_s": 0.0603
+    },
+    {
+      "name": "mnb_a0.2_keep_stopwords",
+      "rationale": "Retain English stop words (e.g., call/get/now/your) with alpha=0.2",
+      "supports_proba": true,
+      "accuracy_mean": 0.9806060606060607,
+      "accuracy_std": 0.004725718470210397,
+      "precision_mean": 0.9975308641975309,
+      "precision_std": 0.004938271604938294,
+      "recall_mean": 0.8461831334475537,
+      "recall_std": 0.03514287557162827,
+      "f1_mean": 0.9153245270947095,
+      "f1_std": 0.022661794257967636,
+      "fnr_mean": 0.15381686655244625,
+      "fnr_std": 0.03514287557162827,
+      "cv_total_time_s": 0.441,
+      "fit_time_mean_s": 0.0589
+    },
+    {
+      "name": "logreg_balanced_ngram12_sublinear",
+      "rationale": "LogisticRegression(C=2.0, class_weight='balanced') + 1-2 grams + sublinear TF",
+      "supports_proba": true,
+      "accuracy_mean": 0.9772121212121212,
+      "accuracy_std": 0.005333333333333325,
+      "precision_mean": 0.9096998585509899,
+      "precision_std": 0.034766792550608806,
+      "recall_mean": 0.9085094231867504,
+      "recall_std": 0.014929272011417045,
+      "f1_mean": 0.908786070193343,
+      "f1_std": 0.020577501540005944,
+      "fnr_mean": 0.09149057681324954,
+      "fnr_std": 0.014929272011417045,
+      "cv_total_time_s": 1.071,
+      "fit_time_mean_s": 0.176
+    },
+    {
+      "name": "logreg_balanced",
+      "rationale": "LogisticRegression(C=1.0, class_weight='balanced')",
+      "supports_proba": true,
+      "accuracy_mean": 0.9762424242424241,
+      "accuracy_std": 0.006709504243926326,
+      "precision_mean": 0.9040256938315192,
+      "precision_std": 0.03779925052011302,
+      "recall_mean": 0.906567675613935,
+      "recall_std": 0.016115205554546333,
+      "f1_mean": 0.9051188796506009,
+      "f1_std": 0.026115168087126384,
+      "fnr_mean": 0.09343232438606508,
+      "fnr_std": 0.016115205554546333,
+      "cv_total_time_s": 0.537,
+      "fit_time_mean_s": 0.0759
+    },
+    {
+      "name": "cnb_a0.5_sublinear",
+      "rationale": "ComplementNB(alpha=0.5) + sublinear TF + unigrams/bigrams",
+      "supports_proba": true,
+      "accuracy_mean": 0.975030303030303,
+      "accuracy_std": 0.004377083657034602,
+      "precision_mean": 0.8776964083668675,
+      "precision_std": 0.024151278413284277,
+      "recall_mean": 0.929963830192271,
+      "recall_std": 0.01551960305590096,
+      "f1_mean": 0.9028748053173334,
+      "f1_std": 0.016022210171132076,
+      "fnr_mean": 0.07003616980772889,
+      "fnr_std": 0.01551960305590096,
+      "cv_total_time_s": 0.71,
+      "fit_time_mean_s": 0.1058
+    },
+    {
+      "name": "mnb_a0.5",
+      "rationale": "Lower Laplace smoothing (alpha=0.5) to reduce majority-prior over-smoothing",
+      "supports_proba": true,
+      "accuracy_mean": 0.9757575757575758,
+      "accuracy_std": 0.005474710201520585,
+      "precision_mean": 1.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.8052922139729677,
+      "recall_std": 0.044797686491925344,
+      "f1_mean": 0.8914513972744522,
+      "f1_std": 0.028005895106404503,
+      "fnr_mean": 0.1947077860270322,
+      "fnr_std": 0.044797686491925344,
+      "cv_total_time_s": 0.433,
+      "fit_time_mean_s": 0.0584
+    },
+    {
+      "name": "cnb_a1.0",
+      "rationale": "ComplementNB(alpha=1.0) designed for imbalanced text classification",
+      "supports_proba": true,
+      "accuracy_mean": 0.9619393939393939,
+      "accuracy_std": 0.005612526983171028,
+      "precision_mean": 0.8003524822225841,
+      "precision_std": 0.03203917845334333,
+      "recall_mean": 0.9280220826194556,
+      "recall_std": 0.013132923129247083,
+      "f1_mean": 0.8590314915820884,
+      "f1_std": 0.018050773842736456,
+      "fnr_mean": 0.07197791738054442,
+      "fnr_std": 0.013132923129247083,
+      "cv_total_time_s": 0.415,
+      "fit_time_mean_s": 0.0549
+    },
+    {
+      "name": "mnb_baseline_a1.0",
+      "rationale": "Baseline: TF-IDF(word 1-gram, stop=english, max=10k) + MultinomialNB(alpha=1.0)",
+      "supports_proba": true,
+      "accuracy_mean": 0.9619393939393939,
+      "accuracy_std": 0.00511968777744069,
+      "precision_mean": 1.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.694403198172473,
+      "recall_std": 0.042348067736841105,
+      "f1_mean": 0.8188888201806325,
+      "f1_std": 0.030198284266365866,
+      "fnr_mean": 0.30559680182752713,
+      "fnr_std": 0.042348067736841105,
+      "cv_total_time_s": 0.45,
+      "fit_time_mean_s": 0.0612
+    },
+    {
+      "name": "logreg_default",
+      "rationale": "LogisticRegression(C=1.0, default weights)",
+      "supports_proba": true,
+      "accuracy_mean": 0.9515151515151515,
+      "accuracy_std": 0.008502146868727379,
+      "precision_mean": 0.97545968040862,
+      "precision_std": 0.020860053202347184,
+      "recall_mean": 0.6262897391966495,
+      "recall_std": 0.06488101132068817,
+      "f1_mean": 0.7610861108308389,
+      "f1_std": 0.04994105505684809,
+      "fnr_mean": 0.37371026080335046,
+      "fnr_std": 0.06488101132068817,
+      "cv_total_time_s": 0.54,
+      "fit_time_mean_s": 0.0768
+    }
+  ],
+  "threshold_analysis": {
+    "baseline": {
+      "model_name": "mnb_baseline_a1.0",
+      "evaluated_on": "5-fold OOF predictions on training split only",
+      "pr_auc_oof": 0.9562,
+      "thresholds": [
+        {
+          "threshold": 0.1,
+          "precision": 0.6471,
+          "recall": 0.9455,
+          "f1": 0.7684,
+          "fnr": 0.0545,
+          "tn": 3346,
+          "fp": 265,
+          "fn": 28,
+          "tp": 486
+        },
+        {
+          "threshold": 0.15,
+          "precision": 0.8727,
+          "recall": 0.9066,
+          "f1": 0.8893,
+          "fnr": 0.0934,
+          "tn": 3543,
+          "fp": 68,
+          "fn": 48,
+          "tp": 466
+        },
+        {
+          "threshold": 0.2,
+          "precision": 0.9408,
+          "recall": 0.8658,
+          "f1": 0.9017,
+          "fnr": 0.1342,
+          "tn": 3583,
+          "fp": 28,
+          "fn": 69,
+          "tp": 445
+        },
+        {
+          "threshold": 0.25,
+          "precision": 0.9689,
+          "recall": 0.8482,
+          "f1": 0.9046,
+          "fnr": 0.1518,
+          "tn": 3597,
+          "fp": 14,
+          "fn": 78,
+          "tp": 436
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.9835,
+          "recall": 0.8132,
+          "f1": 0.8903,
+          "fnr": 0.1868,
+          "tn": 3604,
+          "fp": 7,
+          "fn": 96,
+          "tp": 418
+        },
+        {
+          "threshold": 0.35,
+          "precision": 1.0,
+          "recall": 0.7938,
+          "f1": 0.885,
+          "fnr": 0.2062,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 106,
+          "tp": 408
+        },
+        {
+          "threshold": 0.4,
+          "precision": 1.0,
+          "recall": 0.7607,
+          "f1": 0.8641,
+          "fnr": 0.2393,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 123,
+          "tp": 391
+        },
+        {
+          "threshold": 0.45,
+          "precision": 1.0,
+          "recall": 0.7276,
+          "f1": 0.8423,
+          "fnr": 0.2724,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 140,
+          "tp": 374
+        },
+        {
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.6946,
+          "f1": 0.8197,
+          "fnr": 0.3054,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 157,
+          "tp": 357
+        },
+        {
+          "threshold": 0.55,
+          "precision": 1.0,
+          "recall": 0.6654,
+          "f1": 0.7991,
+          "fnr": 0.3346,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 172,
+          "tp": 342
+        },
+        {
+          "threshold": 0.6,
+          "precision": 1.0,
+          "recall": 0.6284,
+          "f1": 0.7718,
+          "fnr": 0.3716,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 191,
+          "tp": 323
+        },
+        {
+          "threshold": 0.7,
+          "precision": 1.0,
+          "recall": 0.5272,
+          "f1": 0.6904,
+          "fnr": 0.4728,
+          "tn": 3611,
+          "fp": 0,
+          "fn": 243,
+          "tp": 271
+        }
+      ],
+      "best_f1_threshold": {
+        "threshold": 0.25,
+        "precision": 0.9689,
+        "recall": 0.8482,
+        "f1": 0.9046,
+        "fnr": 0.1518,
+        "tn": 3597,
+        "fp": 14,
+        "fn": 78,
+        "tp": 436
+      },
+      "best_recall_at_ge95_precision": {
+        "threshold": 0.25,
+        "precision": 0.9689,
+        "recall": 0.8482,
+        "f1": 0.9046,
+        "fnr": 0.1518,
+        "tn": 3597,
+        "fp": 14,
+        "fn": 78,
+        "tp": 436
+      }
+    },
+    "best_proba_candidate": {
+      "model_name": "mnb_a0.2_charwb_3_5",
+      "evaluated_on": "5-fold OOF predictions on training split only",
+      "pr_auc_oof": 0.9742,
+      "thresholds": [
+        {
+          "threshold": 0.1,
+          "precision": 0.8942,
+          "recall": 0.9533,
+          "f1": 0.9228,
+          "fnr": 0.0467,
+          "tn": 3553,
+          "fp": 58,
+          "fn": 24,
+          "tp": 490
+        },
+        {
+          "threshold": 0.15,
+          "precision": 0.9205,
+          "recall": 0.9455,
+          "f1": 0.9328,
+          "fnr": 0.0545,
+          "tn": 3569,
+          "fp": 42,
+          "fn": 28,
+          "tp": 486
+        },
+        {
+          "threshold": 0.2,
+          "precision": 0.9326,
+          "recall": 0.9416,
+          "f1": 0.9371,
+          "fnr": 0.0584,
+          "tn": 3576,
+          "fp": 35,
+          "fn": 30,
+          "tp": 484
+        },
+        {
+          "threshold": 0.25,
+          "precision": 0.9452,
+          "recall": 0.9397,
+          "f1": 0.9424,
+          "fnr": 0.0603,
+          "tn": 3583,
+          "fp": 28,
+          "fn": 31,
+          "tp": 483
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.9525,
+          "recall": 0.9358,
+          "f1": 0.9441,
+          "fnr": 0.0642,
+          "tn": 3587,
+          "fp": 24,
+          "fn": 33,
+          "tp": 481
+        },
+        {
+          "threshold": 0.35,
+          "precision": 0.9638,
+          "recall": 0.9319,
+          "f1": 0.9476,
+          "fnr": 0.0681,
+          "tn": 3593,
+          "fp": 18,
+          "fn": 35,
+          "tp": 479
+        },
+        {
+          "threshold": 0.4,
+          "precision": 0.9653,
+          "recall": 0.9202,
+          "f1": 0.9422,
+          "fnr": 0.0798,
+          "tn": 3594,
+          "fp": 17,
+          "fn": 41,
+          "tp": 473
+        },
+        {
+          "threshold": 0.45,
+          "precision": 0.9672,
+          "recall": 0.9183,
+          "f1": 0.9421,
+          "fnr": 0.0817,
+          "tn": 3595,
+          "fp": 16,
+          "fn": 42,
+          "tp": 472
+        },
+        {
+          "threshold": 0.5,
+          "precision": 0.9731,
+          "recall": 0.9144,
+          "f1": 0.9428,
+          "fnr": 0.0856,
+          "tn": 3598,
+          "fp": 13,
+          "fn": 44,
+          "tp": 470
+        },
+        {
+          "threshold": 0.55,
+          "precision": 0.9791,
+          "recall": 0.9125,
+          "f1": 0.9446,
+          "fnr": 0.0875,
+          "tn": 3601,
+          "fp": 10,
+          "fn": 45,
+          "tp": 469
+        },
+        {
+          "threshold": 0.6,
+          "precision": 0.9811,
+          "recall": 0.9105,
+          "f1": 0.9445,
+          "fnr": 0.0895,
+          "tn": 3602,
+          "fp": 9,
+          "fn": 46,
+          "tp": 468
+        },
+        {
+          "threshold": 0.7,
+          "precision": 0.9852,
+          "recall": 0.9047,
+          "f1": 0.9432,
+          "fnr": 0.0953,
+          "tn": 3604,
+          "fp": 7,
+          "fn": 49,
+          "tp": 465
+        }
+      ],
+      "best_f1_threshold": {
+        "threshold": 0.35,
+        "precision": 0.9638,
+        "recall": 0.9319,
+        "f1": 0.9476,
+        "fnr": 0.0681,
+        "tn": 3593,
+        "fp": 18,
+        "fn": 35,
+        "tp": 479
+      },
+      "best_recall_at_ge95_precision": {
+        "threshold": 0.3,
+        "precision": 0.9525,
+        "recall": 0.9358,
+        "f1": 0.9441,
+        "fnr": 0.0642,
+        "tn": 3587,
+        "fp": 24,
+        "fn": 33,
+        "tp": 481
+      }
+    }
+  },
+  "external_validation": {
+    "status": "unavailable_offline",
+    "reason": "No independent SMS spam dataset exists locally in the repository, and the execution environment operates without network access to fetch external datasets with verifiable licensing."
+  },
+  "inference_benchmark": {
+    "model_artifact_bytes": 506833,
+    "load_time_ms": {
+      "n_samples": 15,
+      "min_ms": 38.3266,
+      "p50_median_ms": 39.6421,
+      "mean_ms": 40.1728,
+      "p95_ms": 43.2075,
+      "p99_ms": 43.5849,
+      "max_ms": 43.6792
+    },
+    "tracemalloc_current_bytes": 1094867,
+    "tracemalloc_peak_bytes": 3974466,
+    "single_predict_only_ms": {
+      "n_samples": 500,
+      "min_ms": 0.4072,
+      "p50_median_ms": 0.4673,
+      "mean_ms": 0.5069,
+      "p95_ms": 0.7447,
+      "p99_ms": 0.8788,
+      "max_ms": 0.9966
+    },
+    "single_predict_plus_proba_ms": {
+      "n_samples": 500,
+      "min_ms": 0.8517,
+      "p50_median_ms": 0.9805,
+      "mean_ms": 1.0486,
+      "p95_ms": 1.4742,
+      "p99_ms": 1.66,
+      "max_ms": 2.5888
+    },
+    "batch_throughput": [
+      {
+        "batch_size": 1,
+        "repeats": 50,
+        "median_batch_ms": 0.4177,
+        "p95_batch_ms": 0.6105,
+        "throughput_msgs_per_sec": 2393.8
+      },
+      {
+        "batch_size": 10,
+        "repeats": 50,
+        "median_batch_ms": 0.5726,
+        "p95_batch_ms": 0.7563,
+        "throughput_msgs_per_sec": 17462.7
+      },
+      {
+        "batch_size": 100,
+        "repeats": 50,
+        "median_batch_ms": 1.7811,
+        "p95_batch_ms": 2.7926,
+        "throughput_msgs_per_sec": 56145.1
+      },
+      {
+        "batch_size": 1000,
+        "repeats": 20,
+        "median_batch_ms": 12.9378,
+        "p95_batch_ms": 15.1572,
+        "throughput_msgs_per_sec": 77293.2
+      }
+    ],
+    "flask_test_client_ms": {
+      "n_samples": 300,
+      "min_ms": 1.4893,
+      "p50_median_ms": 1.6345,
+      "mean_ms": 1.7438,
+      "p95_ms": 2.1688,
+      "p99_ms": 2.6533,
+      "max_ms": 3.4624
+    },
+    "local_http_loopback_ms": {
+      "n_samples": 100,
+      "min_ms": 5.7263,
+      "p50_median_ms": 9.052,
+      "mean_ms": 15.221,
+      "p95_ms": 30.9426,
+      "p99_ms": 32.1814,
+      "max_ms": 33.0119
+    },
+    "note": "Measured locally on a single machine using Flask's development server. Not representative of multi-user production traffic or cloud latency."
+  }
+}

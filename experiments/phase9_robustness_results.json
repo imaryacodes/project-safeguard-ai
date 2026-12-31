@@ -1,0 +1,213 @@
+{
+  "generated_at_utc": "2026-12-31T00:12:36.848222+00:00",
+  "scope": "Synthetic, hand-authored probes only. Descriptive comparison; no tuning or robustness-improvement claim.",
+  "holdout_used": false,
+  "external_dataset_used": false,
+  "threshold": 0.5,
+  "categories": [
+    "URL variations",
+    "obfuscated wording",
+    "spacing",
+    "Unicode",
+    "digits/currency",
+    "short messages",
+    "long messages",
+    "common legitimate messages"
+  ],
+  "baseline": [
+    {
+      "case": "url_https",
+      "characters": 60,
+      "predicted_label": "spam",
+      "spam_probability": 0.839767
+    },
+    {
+      "case": "url_www",
+      "characters": 56,
+      "predicted_label": "spam",
+      "spam_probability": 0.917408
+    },
+    {
+      "case": "url_spaced",
+      "characters": 72,
+      "predicted_label": "spam",
+      "spam_probability": 0.839767
+    },
+    {
+      "case": "url_obfuscated_domain",
+      "characters": 54,
+      "predicted_label": "spam",
+      "spam_probability": 0.839767
+    },
+    {
+      "case": "word_digit_obfuscation",
+      "characters": 30,
+      "predicted_label": "ham",
+      "spam_probability": 0.124606
+    },
+    {
+      "case": "word_spacing_obfuscation",
+      "characters": 32,
+      "predicted_label": "spam",
+      "spam_probability": 0.770702
+    },
+    {
+      "case": "unusual_spacing",
+      "characters": 41,
+      "predicted_label": "spam",
+      "spam_probability": 0.958909
+    },
+    {
+      "case": "unicode_currency",
+      "characters": 36,
+      "predicted_label": "spam",
+      "spam_probability": 0.931152
+    },
+    {
+      "case": "unicode_confusable",
+      "characters": 25,
+      "predicted_label": "spam",
+      "spam_probability": 0.760115
+    },
+    {
+      "case": "digits_currency",
+      "characters": 46,
+      "predicted_label": "ham",
+      "spam_probability": 0.461708
+    },
+    {
+      "case": "short_spam",
+      "characters": 13,
+      "predicted_label": "spam",
+      "spam_probability": 0.580666
+    },
+    {
+      "case": "short_legitimate",
+      "characters": 11,
+      "predicted_label": "ham",
+      "spam_probability": 0.124606
+    },
+    {
+      "case": "common_legitimate_meeting",
+      "characters": 41,
+      "predicted_label": "ham",
+      "spam_probability": 0.006116
+    },
+    {
+      "case": "common_legitimate_free",
+      "characters": 32,
+      "predicted_label": "ham",
+      "spam_probability": 0.023038
+    },
+    {
+      "case": "long_legitimate_4560_chars",
+      "characters": 4560,
+      "predicted_label": "ham",
+      "spam_probability": 0.021452
+    },
+    {
+      "case": "long_spam_4400_chars",
+      "characters": 4300,
+      "predicted_label": "spam",
+      "spam_probability": 0.929222
+    }
+  ],
+  "candidate": [
+    {
+      "case": "url_https",
+      "characters": 60,
+      "predicted_label": "spam",
+      "spam_probability": 0.999997
+    },
+    {
+      "case": "url_www",
+      "characters": 56,
+      "predicted_label": "spam",
+      "spam_probability": 0.999998
+    },
+    {
+      "case": "url_spaced",
+      "characters": 72,
+      "predicted_label": "spam",
+      "spam_probability": 0.999913
+    },
+    {
+      "case": "url_obfuscated_domain",
+      "characters": 54,
+      "predicted_label": "spam",
+      "spam_probability": 0.999972
+    },
+    {
+      "case": "word_digit_obfuscation",
+      "characters": 30,
+      "predicted_label": "spam",
+      "spam_probability": 0.670877
+    },
+    {
+      "case": "word_spacing_obfuscation",
+      "characters": 32,
+      "predicted_label": "spam",
+      "spam_probability": 0.982075
+    },
+    {
+      "case": "unusual_spacing",
+      "characters": 41,
+      "predicted_label": "spam",
+      "spam_probability": 1.0
+    },
+    {
+      "case": "unicode_currency",
+      "characters": 36,
+      "predicted_label": "spam",
+      "spam_probability": 0.999996
+    },
+    {
+      "case": "unicode_confusable",
+      "characters": 25,
+      "predicted_label": "spam",
+      "spam_probability": 0.999638
+    },
+    {
+      "case": "digits_currency",
+      "characters": 46,
+      "predicted_label": "spam",
+      "spam_probability": 0.999997
+    },
+    {
+      "case": "short_spam",
+      "characters": 13,
+      "predicted_label": "spam",
+      "spam_probability": 0.996619
+    },
+    {
+      "case": "short_legitimate",
+      "characters": 11,
+      "predicted_label": "ham",
+      "spam_probability": 0.085309
+    },
+    {
+      "case": "common_legitimate_meeting",
+      "characters": 41,
+      "predicted_label": "ham",
+      "spam_probability": 0.00012
+    },
+    {
+      "case": "common_legitimate_free",
+      "characters": 32,
+      "predicted_label": "ham",
+      "spam_probability": 0.002172
+    },
+    {
+      "case": "long_legitimate_4560_chars",
+      "characters": 4560,
+      "predicted_label": "ham",
+      "spam_probability": 0.002748
+    },
+    {
+      "case": "long_spam_4400_chars",
+      "characters": 4300,
+      "predicted_label": "spam",
+      "spam_probability": 0.99999
+    }
+  ]
+}
